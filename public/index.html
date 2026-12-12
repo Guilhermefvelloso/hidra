@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f3f5fc" />
+    <meta
+      name="description"
+      content="Calcule o comprimento equivalente de acessórios hidráulicos em PVC e metal, consulte a tabela e gere seu memorial de cálculo."
+    />
+    <title>Hidra — Calculadora de comprimento equivalente</title>
+    <script>
+      (() => {
+        let savedTheme;
+        try {
+          savedTheme = localStorage.getItem('hidra-theme-v1');
+        } catch {}
+        const activeTheme =
+          savedTheme === 'light' || savedTheme === 'dark'
+            ? savedTheme
+            : window.matchMedia?.('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        document.documentElement.setAttribute('data-theme', activeTheme);
+        document.documentElement.style.colorScheme = activeTheme;
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute('content', activeTheme === 'dark' ? '#000000' : '#f3f5fc');
+      })();
+    </script>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module">
+      if (location.protocol === 'file:') {
+        location.replace('../ABRIR-CALCULADORA.html' + location.hash);
+      } else {
+        await import('/src/app.js');
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Pular para o conteúdo</a>
+    <aside class="sidebar">
+      <a class="brand" translate="no" href="#calculadora" aria-label="Hidra, início"
+        ><img src="./favicon.svg" alt="" width="38" height="38" /><span
+          >hidra<span class="brand-dot">.</span><small>ENGENHARIA EM FLUXO</small></span
+        ></a
+      >
+      <div class="nav-caption">ÁREA DE TRABALHO</div>
+      <nav aria-label="Navegação principal">
+        <a href="#calculadora" data-page="calculadora"><span data-icon="calculator"></span>Calculadora</a>
+        <a href="#tabela" data-page="tabela"><span data-icon="table"></span>Tabela de referência</a>
+        <a href="#memorial" data-page="memorial"><span data-icon="file"></span>Memorial de cálculo</a>
+        <a href="#sobre" data-page="sobre"><span data-icon="book"></span>Como funciona</a>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="academic-icon" data-icon="layers"></span><strong>Fenômenos de Transporte</strong
+        ><span>Projeto acadêmico · 2026.2</span>
+        <div class="side-line"></div>
+        <span class="local-dot"></span> Cálculos no seu navegador
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <span class="breadcrumb">Ferramentas</span><span class="crumb-divider">/</span
+          ><span id="crumb">Calculadora hidráulica</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="top-badge"><i></i> Comprimento equivalente</span
+          ><button
+            id="theme-toggle"
+            class="theme-toggle"
+            type="button"
+            aria-label="Ativar modo escuro"
+            aria-pressed="false"
+          >
+            <svg class="icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.8 13.2A8.7 8.7 0 0 1 10.8 3.2a8.8 8.8 0 1 0 10 10Z" /></svg
+            ><svg class="icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+              /></svg
+            ><span id="theme-label">Modo escuro</span>
+          </button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <section id="page-calculadora" class="page">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">CALCULADORA HIDRÁULICA</p>
+              <h1>Cada conexão conta.</h1>
+              <p class="lead">Transforme acessórios em metros de tubulação equivalente.</p>
+            </div>
+            <button id="load-example" class="button secondary">
+              <span data-icon="spark"></span>Carregar exemplo
+            </button>
+          </div>
+          <div class="calc-layout">
+            <div class="calc-main">
+              <section class="card input-card" aria-labelledby="input-heading">
+                <div class="section-heading">
+                  <span class="step">01</span>
+                  <div>
+                    <h2 id="input-heading">Adicione os componentes</h2>
+                    <p>Escolha as características de cada acessório.</p>
+                  </div>
+                  <span class="section-symbol" data-icon="sliders"></span>
+                </div>
+                <form id="add-form" novalidate>
+                  <div class="two-cols">
+                    <div>
+                      <label for="material">Material</label
+                      ><select id="material">
+                        <option value="PVC">PVC</option>
+                        <option value="Metal">Metal</option>
+                      </select>
+                    </div>
+                    <div>
+                      <div class="label-row">
+                        <label for="diameter">Diâmetro de referência</label>
+                        <div class="unit-switch" role="group" aria-label="Unidade do diâmetro">
+                          <button type="button" data-unit="in" aria-pressed="true">pol</button
+                          ><button type="button" data-unit="mm" aria-pressed="false">mm</button>
+                        </div>
+                      </div>
+                      <select id="diameter"></select>
+                    </div>
+                  </div>
+                  <p id="unit-help" class="field-note" hidden>
+                    Milímetros são a conversão da referência em polegadas (× 25,4), não o DN comercial nem o
+                    diâmetro interno.
+                  </p>
+                  <div class="component-fields">
+                    <div>
+                      <label for="fitting">Componente hidráulico</label
+                      ><select id="fitting"></select>
+                    </div>
+                    <div>
+                      <label for="quantity">Quantidade</label>
+                      <div class="stepper">
+                        <button type="button" id="qty-minus" aria-label="Diminuir quantidade">−</button
+                        ><input
+                          id="quantity"
+                          aria-describedby="add-error"
+                          value="1"
+                          type="number"
+                          inputmode="numeric"
+                          min="1"
+                          max="9999"
+                          step="1"
+                        /><button type="button" id="qty-plus" aria-label="Aumentar quantidade">+</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="fitting-preview">
+                    <div class="preview-photo">
+                      <img id="fitting-photo" width="40" height="40" src="./favicon.svg" alt="" />
+                    </div>
+                    <div><strong id="preview-name"></strong><span id="preview-material"></span></div>
+                    <div class="unit-value">
+                      <span>Equivalente unitário</span><strong id="unit-length">—</strong>
+                    </div>
+                  </div>
+                  <p id="add-error" class="error" role="alert" hidden></p>
+                  <button class="button primary add-button" type="submit">
+                    <span data-icon="plus"></span>Adicionar ao cálculo
+                  </button>
+                </form>
+              </section>
+              <section class="card components-card" aria-labelledby="components-heading">
+                <div class="section-heading">
+                  <span class="step">02</span>
+                  <div>
+                    <h2 id="components-heading">
+                      Componentes do sistema <span id="item-count" class="count">0</span>
+                    </h2>
+                    <p>Os resultados são atualizados a cada alteração.</p>
+                  </div>
+                  <button id="clear-items" class="text-button" disabled>Limpar</button>
+                </div>
+                <div id="example-note" class="example-note" hidden>
+                  Exemplo didático carregado. Edite os componentes para explorar o cálculo.
+                </div>
+                <div id="items-list" role="region" aria-label="Componentes adicionados"></div>
+                <p id="quantity-error" class="error table-error" role="alert" hidden></p>
+                <div class="table-footer">
+                  <span>Σ (quantidade × equivalente unitário)</span><strong id="table-total">0,00 m</strong>
+                </div>
+              </section>
+              <div class="source-note">
+                <span data-icon="info"></span>
+                <p>
+                  Valores da planilha fornecida na atividade.
+                  <a href="#tabela">Consultar tabela de referência <span aria-hidden="true">↗</span></a>
+                </p>
+              </div>
+            </div>
+            <aside class="results-column" aria-label="Resultado do cálculo">
+              <section class="result-card">
+                <div class="result-top">
+                  <span class="result-icon" data-icon="activity"></span><span>RESULTADO DO SISTEMA</span
+                  ><span class="live-dot"></span>
+                </div>
+                <h2>Comprimento equivalente</h2>
+                <div class="big-result"><strong id="total-equivalent">0,00</strong><span>m</span></div>
+                <p class="result-description">
+                  Equivalência dos acessórios em<br />metros de tubulação retilínea.
+                </p>
+                <div class="result-stats">
+                  <div><span>Acessórios</span><strong id="total-quantity">0</strong></div>
+                  <div><span>Tipos no sistema</span><strong id="total-types">0</strong></div>
+                </div>
+                <div class="mini-pipe" aria-hidden="true">
+                  <svg viewBox="0 0 280 75">
+                    <path d="M0 50H65V25H145V50H280" fill="none" stroke="currentColor" stroke-width="12" />
+                    <path
+                      d="M0 50H65V25H145V50H280"
+                      fill="none"
+                      stroke="#c6d3ff"
+                      stroke-width="1.5"
+                      stroke-dasharray="5 5"
+                    />
+                    <circle cx="65" cy="25" r="8" fill="#c6d3ff" />
+                    <circle cx="145" cy="50" r="8" fill="#c6d3ff" />
+                    <path d="m253 43 8 7-8 7" fill="none" stroke="#fff" stroke-width="2" />
+                  </svg>
+                </div>
+              </section>
+              <section class="card total-card">
+                <div class="label-row">
+                  <h3>Inclua o trecho reto</h3>
+                  <span class="optional">Opcional</span>
+                </div>
+                <p>Informe o comprimento real da tubulação.</p>
+                <label class="sr-only" for="real-length">Comprimento real em metros</label>
+                <div class="suffix-input">
+                  <input
+                    id="real-length"
+                    aria-describedby="length-error"
+                    type="text"
+                    inputmode="decimal"
+                    value="0"
+                    autocomplete="off"
+                  /><span>m</span>
+                </div>
+                <p id="length-error" class="error" hidden role="alert"></p>
+                <div class="total-divider"></div>
+                <div class="overall-label">
+                  <span>Comprimento total de cálculo</span
+                  ><strong id="overall-total" aria-live="polite" aria-atomic="true"
+                    >0,00 <small>m</small></strong
+                  >
+                </div>
+                <span class="formula-caption">L<sub>total</sub> = L<sub>real</sub> + Σ L<sub>eq</sub></span>
+                <p id="mixed-warning" class="field-note" hidden>
+                  Há diâmetros diferentes. A soma é um inventário; para perda de carga, calcule cada trecho de
+                  mesmo diâmetro separadamente.
+                </p>
+              </section>
+              <button id="open-report" class="button report-button" disabled>
+                <span data-icon="file"></span>Gerar memorial de cálculo<span aria-hidden="true">↗</span>
+              </button>
+              <p class="export-hint">Visualize, imprima ou salve em PDF.</p>
+              <div class="tip-card">
+                <span data-icon="bulb"></span>
+                <div>
+                  <strong>Entenda o resultado</strong>
+                  <p>Comprimento equivalente é uma extensão de tubo, não a perda de carga em m.c.a.</p>
+                  <a href="#sobre">Conheça o método <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+        <section id="page-tabela" class="page" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">BASE DE DADOS</p>
+              <h1>Tabela de referência</h1>
+              <p class="lead">Consulte os comprimentos equivalentes, em metros, da planilha da atividade.</p>
+            </div>
+          </div>
+          <div class="card reference-card">
+            <div class="reference-controls">
+              <div>
+                <label for="table-search">Buscar componente</label
+                ><input id="table-search" type="search" placeholder="Ex.: joelho, registro, válvula..." />
+              </div>
+              <div>
+                <label for="table-material">Material</label
+                ><select id="table-material">
+                  <option value="all">Todos os materiais</option>
+                  <option>PVC</option>
+                  <option>Metal</option>
+                </select>
+              </div>
+            </div>
+            <div
+              id="reference-table"
+              class="wide-table"
+              tabindex="0"
+              role="region"
+              aria-label="Tabela de comprimentos equivalentes, com rolagem horizontal"
+            ></div>
+            <p class="table-caption">
+              Diâmetros de referência em polegadas. Todas as equivalências estão em metros.
+            </p>
+          </div>
+          <div class="notice">
+            <span data-icon="info"></span>
+            <div>
+              <strong>Fidelidade à fonte</strong>
+              <p>
+                Os dados foram transcritos da aba Plan1 de “1 Perda de Carga Localizada.xlsx”. Valores não
+                monotônicos foram preservados, incluindo a curva de transposição em metal de ½″ (0,87 m) e o
+                niple de redução em metal. A planilha não identifica uma norma ou edição específica.
+              </p>
+              <p>
+                  As linhas “Trecho Reto” são representadas pelo campo de comprimento real. Não são contadas como
+                acessórios.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section id="page-memorial" class="page" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">DOCUMENTAÇÃO DO CÁLCULO</p>
+              <h1>Memorial de cálculo</h1>
+              <p class="lead">Seu sistema, com as quantidades e a memória de cada resultado.</p>
+            </div>
+            <button id="print-report" class="button primary">
+              <span data-icon="download"></span>Salvar em PDF / imprimir
+            </button>
+          </div>
+          <div class="card report-settings">
+            <div>
+              <label for="project-name">Nome do projeto</label
+              ><input
+                id="project-name"
+                maxlength="100"
+                placeholder="Ex.: Instalação hidráulica residencial"
+              />
+            </div>
+            <div>
+              <label for="project-author">Responsável / equipe</label
+              ><input id="project-author" maxlength="150" placeholder="Nome dos integrantes (opcional)" />
+            </div>
+          </div>
+          <p class="field-note">
+            Na janela de impressão, escolha “Salvar como PDF”. Os dados ficam salvos somente neste navegador.
+          </p>
+          <article id="report-document" class="report-paper"></article>
+        </section>
+        <section id="page-sobre" class="page" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">FENÔMENOS DE TRANSPORTE</p>
+              <h1>Do acessório ao comprimento.</h1>
+              <p class="lead">Um método simples para reunir as perdas localizadas do sistema.</p>
+            </div>
+          </div>
+          <div class="method-grid">
+            <section class="card method-card">
+              <span class="step">01</span>
+              <h2>Selecione o valor tabelado</h2>
+              <p>
+                Cada combinação de acessório, material e diâmetro possui um comprimento equivalente unitário.
+                Ele representa o tubo reto que produziria a mesma perda de carga daquele acessório.
+              </p>
+            </section>
+            <section class="card method-card">
+              <span class="step">02</span>
+              <h2>Multiplique e some</h2>
+              <p>
+                Multiplique o comprimento equivalente pela quantidade de cada componente. Some as
+                contribuições para encontrar a equivalência dos acessórios.
+              </p>
+              <div class="math-block">L<sub>eq</sub> = Σ (n<sub>i</sub> × L<sub>eq,i</sub>)</div>
+            </section>
+            <section class="card method-card">
+              <span class="step">03</span>
+              <h2>Adicione a tubulação real</h2>
+              <p>
+                Para um trecho de mesmo diâmetro, some o comprimento real à equivalência dos acessórios. Esse
+                total pode ser usado em uma equação de perda de carga distribuída.
+              </p>
+              <div class="math-block">L<sub>total</sub> = L<sub>real</sub> + L<sub>eq</sub></div>
+            </section>
+          </div>
+          <section class="card method-details">
+            <h2>O que esta calculadora considera</h2>
+            <dl>
+              <dt>Base de cálculo</dt>
+              <dd>
+                A planilha “1 Perda de Carga Localizada.xlsx”, aba Plan1, fornecida para a atividade. O motor
+                usa os valores da planilha sem interpolação ou substituição por tabelas externas.
+              </dd>
+              <dt>Materiais e componentes</dt>
+              <dd>
+                PVC e metal, somente nas combinações existentes na fonte. Registros indicados como abertos
+                usam essa condição de operação.
+              </dd>
+              <dt>Polegadas e milímetros</dt>
+              <dd>
+                A fonte traz referências em polegadas. O seletor em milímetros mostra a conversão dimensional
+                por 25,4; não fornece diâmetro interno, diâmetro externo ou equivalência de DN comercial.
+              </dd>
+              <dt>Perda de carga</dt>
+              <dd>
+                O resultado está em metros de tubo equivalente. Para calcular perda de carga em m.c.a., ainda
+                são necessários dados do escoamento e uma equação apropriada. A calculadora não estima vazão,
+                velocidade ou fator de atrito.
+              </dd>
+              <dt>Diâmetros diferentes</dt>
+              <dd>
+                Podem ser listados no inventário, mas a perda de carga deve ser analisada por trecho de mesmo
+                diâmetro. Um único comprimento total não representa hidraulicamente uma rede com diâmetros
+                distintos.
+              </dd>
+              <dt>Armazenamento</dt>
+              <dd>
+                O sistema salva seu cálculo no armazenamento local deste navegador. Não há cadastro, conta ou
+                envio de dados para um servidor.
+              </dd>
+            </dl>
+            <a class="button secondary" href="#calculadora"
+              >Voltar à calculadora <span aria-hidden="true">→</span></a
+            >
+          </section>
+        </section>
+        <footer class="main-footer">
+          <span>hidra. <span class="footer-divider">/</span> Calculadora de comprimento equivalente</span
+          ><span>Fenômenos de Transporte · 2026.2</span>
+        </footer>
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <dialog id="clear-dialog" aria-labelledby="clear-title">
+      <form method="dialog">
+        <span class="dialog-icon" data-icon="trash"></span>
+        <h2 id="clear-title">Limpar este cálculo?</h2>
+        <p>Os componentes e o comprimento real serão removidos.</p>
+        <div class="dialog-actions">
+          <button class="button secondary" value="cancel">Manter cálculo</button
+          ><button class="button danger" value="confirm">Limpar cálculo</button>
+        </div>
+      </form>
+    </dialog>
+    <noscript><div class="noscript">Ative o JavaScript no navegador para usar a calculadora.</div></noscript>
+  </body>
+</html>

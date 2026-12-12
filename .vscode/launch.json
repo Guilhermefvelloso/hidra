@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Hidra local",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/dev.mjs",
+      "cwd": "${workspaceFolder}",
+      "args": ["--reuse"],
+      "env": { "PORT": "8738" },
+      "console": "internalConsole",
+      "outputCapture": "std",
+      "serverReadyAction": {
+        "pattern": "Local: (http://127\\.0\\.0\\.1:8738)",
+        "uriFormat": "%s/",
+        "action": "openExternally"
+      }
+    }
+  ]
+}
