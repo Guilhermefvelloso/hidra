@@ -28,6 +28,20 @@ import {
 
 initializeTheme();
 
+const sidebarToggle = $('#sidebar-toggle');
+const compactScreen = window.matchMedia('(max-width: 1100px)');
+function setSidebarExpanded(expanded) {
+  document.body.classList.toggle('sidebar-compact', !expanded);
+  sidebarToggle.setAttribute('aria-expanded', String(expanded));
+  sidebarToggle.title = expanded ? 'Recolher barra lateral' : 'Expandir barra lateral';
+  sidebarToggle.setAttribute('aria-label', sidebarToggle.title);
+}
+setSidebarExpanded(!compactScreen.matches);
+compactScreen.addEventListener('change', event => setSidebarExpanded(!event.matches));
+sidebarToggle.addEventListener('click', () => {
+  setSidebarExpanded(sidebarToggle.getAttribute('aria-expanded') !== 'true');
+});
+
 let toastTimer;
 function notify(message) {
   const toast = $('#toast');
@@ -86,6 +100,7 @@ function updateFittingPreview() {
   $('#fitting-photo').src = fitting.image;
   $('#fitting-photo').alt = fitting.name;
   $('#preview-name').textContent = fitting.name;
+  $('.fitting-preview').classList.toggle('long-name', fitting.name.length > 22);
   $('#preview-material').textContent = `${fitting.material} · ${diameterLabel(diameter, state.unit)}`;
   $('#unit-length').textContent = `${fmt(getUnitLength(fitting.id, state.diameterId))} m`;
 }
@@ -109,16 +124,29 @@ function updateResults() {
   $('#item-count').textContent = state.rows.length;
   $('#example-note').hidden = !state.example;
   $('#quantity-error').hidden = quantitiesValid;
-  $('#total-equivalent').textContent = quantitiesValid ? equivalent : '—';
-  $('#total-equivalent').classList.toggle('compact', equivalent.length > 7);
+  const equivalentDisplay = $('#total-equivalent');
+  const nextValue = quantitiesValid ? equivalent : '—';
+  if (equivalentDisplay.textContent !== nextValue) {
+    equivalentDisplay.textContent = nextValue;
+    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      equivalentDisplay.animate?.(
+        [{ transform: 'translateY(4px)', opacity: 0.65 }, { transform: 'translateY(0)', opacity: 1 }],
+        { duration: 220, easing: 'ease-out' },
+      );
+    }
+  }
+  equivalentDisplay.classList.toggle('compact', nextValue.length > 6);
   $('#table-total').textContent = quantitiesValid ? equivalent + ' m' : '—';
   $('#total-quantity').textContent = quantitiesValid ? result.totalQuantity.toLocaleString('pt-BR') : '—';
   $('#total-types').textContent = new Set(state.rows.map((row) => row.fittingId)).size;
-  $('#overall-total').textContent = currentResult ? fmt(result.totalLength) + ' ' : '—';
+  const overall = $('#overall-total');
+  const totalText = currentResult ? fmt(result.totalLength) : '—';
+  overall.style.setProperty('--characters', totalText.length);
+  overall.textContent = totalText;
   if (currentResult) {
     const unit = document.createElement('small');
     unit.textContent = 'm';
-    $('#overall-total').append(unit);
+    overall.append(' ', unit);
   }
   $('#length-error').hidden = !lengthError;
   $('#length-error').textContent = lengthError;
@@ -209,7 +237,7 @@ $('#add-form').addEventListener('submit', (event) => {
   state.example = false;
   clearAddError();
   refreshItems();
-  notify('Componente adicionado ao cálculo.');
+  notify(`Componente adicionado. Os acessórios equivalem a ${$('#table-total').textContent}.`);
 });
 
 $('#items-list').addEventListener('click', (event) => {
@@ -338,7 +366,6 @@ function navigate() {
     if (active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  $('#crumb').textContent = pageNames[page];
   document.title = `${pageNames[page]} — Hidra`;
   if (page === 'memorial') showReport();
   if (page === 'tabela') renderReference(state);
@@ -349,6 +376,7 @@ $('.skip-link').addEventListener('click', (event) => {
   $('#main').focus();
 });
 window.addEventListener('hashchange', () => {
+  $('#toast').hidden = true;
   navigate();
   $('#main').focus({ preventScroll: true });
 });

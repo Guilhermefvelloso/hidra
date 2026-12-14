@@ -2,7 +2,6 @@ import http from 'node:http';
 import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { root } from './build.mjs';
-import { buildStandalone } from './standalone.mjs';
 
 const port = Number(process.env.PORT || 8738);
 if (!Number.isInteger(port) || port < 0 || port > 65535) {
@@ -14,6 +13,7 @@ const types = new Map([
   ['.js', 'text/javascript; charset=utf-8'],
   ['.css', 'text/css; charset=utf-8'],
   ['.svg', 'image/svg+xml'],
+  ['.woff2', 'font/woff2'],
   ['.png', 'image/png'],
   ['.jpg', 'image/jpeg'],
   ['.jpeg', 'image/jpeg'],
@@ -22,7 +22,6 @@ const types = new Map([
 
 async function resolveFile(url) {
   const pathname = decodeURIComponent(new URL(url, 'http://localhost').pathname);
-  if (pathname === '/ABRIR-CALCULADORA.html') return path.join(root, 'ABRIR-CALCULADORA.html');
   const isModule = pathname.startsWith('/src/');
   const base = await realpath(path.join(root, isModule ? 'src' : 'public'));
   const name = isModule ? pathname.slice(5) : pathname.slice(1) || 'index.html';
@@ -96,5 +95,4 @@ server.on('error', async (error) => {
 });
 
 // Development serves the sources directly, without touching the deployment folder.
-await buildStandalone(root);
 server.listen(port, host, () => ready(server.address().port));

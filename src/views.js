@@ -13,18 +13,16 @@ const icons = {
     '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1m3 0h1m3 0h.01M8 15h1m3 0h1m3 0h.01M8 18h1m3 0h1m3 0h.01"/>',
   table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 10v10M3 15h18"/>',
   file: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M8 12h8M8 16h8"/>',
-  book: '<path d="M12 5c-3-2-7-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-6-1-9 1v15M6 8h3M6 12h3M15 8h3M15 12h3"/>',
   layers: '<path d="m12 3 10 5-10 5L2 8zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
-  spark: '<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5zM20 2v4M18 4h4"/>',
-  sliders:
-    '<path d="M4 7h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="16" cy="17" r="2" fill="white"/>',
+  flask: '<path d="M9 3h6m-5 0v6L3.5 19.1Q2.5 21 5 21h14q2.5 0 1.5-1.9L14 9V3M7 14h10"/>',
+  ruler: '<path d="m3 15 12-12a1.4 1.4 0 0 1 2 0l4 4a1.4 1.4 0 0 1 0 2L9 21a1.4 1.4 0 0 1-2 0l-4-4a1.4 1.4 0 0 1 0-2ZM6 12l2 2m1-5 3 3m0-6 2 2"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+  sliders: '<path d="M3 5h8m6 0h4M3 12h3m6 0h9M3 19h10m6 0h2"/><circle cx="14" cy="5" r="2.6"/><circle cx="9" cy="12" r="2.6"/><circle cx="16" cy="19" r="2.6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
-  activity: '<path d="M2 12h5l3-8 4 16 3-8h5"/>',
-  bulb: '<path d="M9 18v-2c-5-3-3-12 3-12s8 9 3 12v2M9 18h6M10 21h4M12 1v1M2 9h2M20 9h2"/>',
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
   trash: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',
-  pipe: '<path d="M4 18h8v-8h8M4 14h4V6h12M2 12v8M22 4v8"/>',
+  pipe: '<path d="M4 17v-3A10 10 0 0 1 14 4h3v6h-3a4 4 0 0 0-4 4v3Z" fill="currentColor" fill-opacity=".09"/><rect x="3" y="17" width="8" height="4" rx=".8"/><rect x="17" y="3" width="4" height="8" rx=".8"/>',
 };
 const icon = (name) =>
   `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.pipe}</svg>`;
@@ -41,8 +39,8 @@ export function renderItems(state, result) {
   if (!state.rows.length) {
     $('#items-list').innerHTML = /* HTML */ ` <div class="empty-state">
       <div class="empty-illustration">${icon('pipe')}</div>
-      <strong>Seu sistema começa aqui</strong>
-      <p>Adicione o primeiro componente ou carregue um exemplo.</p>
+      <strong>Nenhum componente adicionado</strong>
+      <p>Configure um componente acima ou carregue um exemplo.</p>
     </div>`;
     return;
   }
@@ -86,7 +84,7 @@ export function renderItems(state, result) {
                   aria-label="Quantidade de ${escape(item.fitting.label)} ${escape(item.diameter.label)}"
                 />
               </td>
-              <td>${fmt(item.unitLength)} m</td>
+              <td class="item-unit">${fmt(item.unitLength)} m</td>
               <td class="row-total">${fmt(item.subtotal)} m</td>
               <td>
                 <button
@@ -135,7 +133,7 @@ export function renderReference(state) {
             .map(
               (fitting) =>
                 /* HTML */ ` <tr>
-                  <td>${escape(fitting.name)}</td>
+                  <td>${escape(fitting.name)}<span class="mobile-material">${escape(fitting.material)}</span></td>
                   <td>${escape(fitting.material)}</td>
                   ${DIAMETERS.map(
                     (diameter) => `

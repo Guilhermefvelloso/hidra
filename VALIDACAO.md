@@ -1,20 +1,20 @@
 # Validação do Hidra
 
-Revisão local de 12 de dezembro de 2026 em Windows, Node.js 24.18.1 e npm 11.16.0. O projeto continua identificado como 1.3.0 no pacote. As alterações desta revisão não foram publicadas.
+Revisão local de 13 de dezembro de 2026 em Windows.
 
 ## Diagnóstico e comparação com a publicação
 
-Antes de editar, o servidor de teste abriu uma porta temporária e os 28 testes originais passaram. A limitação EACCES documentada em novembro não se repetiu. O portátil original já carregava por arquivo. A comparação por SHA-256 dos 72 arquivos da saída estática inicial com os respectivos recursos públicos de [hidra-flax.vercel.app](https://hidra-flax.vercel.app/) encontrou 72 correspondências. A página inicial remota foi lida em `/`. Não houve acesso administrativo nem alteração na Vercel.
+Em 12 de dezembro de 2026, a comparação por SHA-256 dos 72 arquivos da saída estática inicial com os respectivos recursos públicos de [hidra-flax.vercel.app](https://hidra-flax.vercel.app/) encontrou 72 correspondências. A página inicial remota foi lida em `/`. Não houve acesso administrativo nem alteração na Vercel.
 
 | Local | Problema observado | Correção e verificação |
 | --- | --- | --- |
-| `public/index.html:34` | Por arquivo, referências iniciadas em barra apontavam para a raiz da unidade. O Chrome registrou ERR_FILE_NOT_FOUND e bloqueou o módulo em file:// por CORS. O seletor ficou sem opções. | CSS e favicon relativos. Em disco, os dois índices encaminham ao HTML portátil. Por HTTP o módulo carrega da raiz servida. Verificados os dois caminhos. |
+| `public/index.html` | A abertura direta pelo disco pode bloquear os módulos JavaScript por CORS. | Use o servidor HTTP local ou Ctrl+F5. A página carrega `/src/app.js` como módulo. |
 | `scripts/dev.mjs` e `.vscode/launch.json` | A porta padrão era 4173 e a abertura do arquivo não iniciava o servidor. O desenvolvimento reconstruía a saída de hospedagem. | Porta 8738, servidor limitado a 127.0.0.1, fontes servidos diretamente e configuração para abrir a URL. O comando com `--reuse` reconheceu o servidor ativo. A tecla física do VS Code não foi automatizada. |
 | `src/app.js` | Reconstruir a lista ao mudar de unidade ou remover outra linha descartava edições inválidas. O contador ainda exibia o último total válido. | Preservação dos campos, bloqueio do memorial e dos totais afetados e atualização da linha editada. O link de salto mantém a rota. |
 | `src/lib/calculator.js` | O valor binário de 1,20 + 0,005 chegava ao formatador como 1,2049999999999998. A regra de 9.999 unidades não era aplicada pelo motor. | Soma em escala decimal, validação centralizada e regressões para 1,205 → 1,21 m e limites de entrada. |
 | `src/lib/project.js` | Valores pequenos reapareciam em notação exponencial rejeitada pelo próprio formulário. A recuperação repetia a validação das linhas. | Texto decimal editável e normalização única das linhas recuperadas. |
 | `public/styles.css` | Quantidades de quatro dígitos ficavam cortadas no celular. Totais longos extrapolavam os cartões em algumas larguras. | Ajustados os campos, as colunas flexíveis e o tratamento dos totais. O memorial permite rolar apenas a tabela quando necessário. |
-| `scripts/build.mjs` e `scripts/standalone.mjs` | A cópia incremental conservava arquivos obsoletos. Havia sete PNGs repetidos e o empacotamento dependia de imports em uma linha. | Reconstrução de dist, suporte aos imports nomeados em várias linhas, validação de sintaxe e incorporação de cada imagem apenas uma vez. |
+| `scripts/build.mjs` | A cópia incremental conservava arquivos obsoletos. | Cada build recria `dist/` com o conteúdo de `public/` e a árvore `src/`. |
 
 ## Engenharia e limites da conferência
 
@@ -42,7 +42,7 @@ A documentação anterior relatava divergência com materiais ilustrativos e ado
 
 ## Testes e reprodução
 
-Execute `npm test` e `npm run build`. A suíte de Node tem **37 testes aprovados**, sem falhas ou casos ignorados. Inclui uma cópia temporária que recebe apenas os fontes necessários, gera as duas saídas duas vezes, verifica a retirada de um arquivo obsoleto e compara os portáteis byte a byte.
+Execute `npm test` e `npm run build`. A suíte de Node tem **34 testes aprovados**. O teste de build executa duas gerações em uma cópia temporária, verifica a retirada de um arquivo obsoleto e compara os arquivos gerados com os fontes.
 
 Para repetir os fluxos do Playwright, deixe `npm run dev` ativo. Em outro terminal, na mesma pasta, use os comandos abaixo. O roteiro opcional usa Chrome e obtém a CLI com npx, sem adicionar dependências ao aplicativo. O primeiro uso pode precisar de internet.
 
@@ -56,7 +56,6 @@ O roteiro abre um contexto temporário separado. A sessão de teste cobre inclus
 
 ### Verificações complementares da revisão
 
-- Chrome com a rede desativada abriu `public/index.html`, `dist/index.html` e `ABRIR-CALCULADORA.html`, calculou o exemplo e apresentou o memorial. As entradas por índice pressupõem o portátil gerado na raiz.
 - O navegador decodificou os 57 PNGs distintos e o SVG. O catálogo compartilha as imagens de 16 com 18, 17 com 19, 34 com 36 e 38, 35 com 37 e 39, e 44 com 45. A igualdade binária foi verificada antes de remover as cópias. As linhas e seus coeficientes permanecem separados.
 - A captura da tela inicial clara em 1.280 × 720 coincidiu byte a byte com a captura da publicação após as transições. Foram conferidos textos, navegação, ícones, tipografia, espaçamento, cores, gradiente e fotografia do componente. As prévias anteriores em `docs/` continuam como referências visuais.
 - No tema escuro, o navegador gerou em memória um PDF A4 de uma página para o exemplo. A mídia de impressão exibiu os três subtotais, a fonte, o fundo branco e 17,80 m. A caixa de impressão nativa e impressoras físicas não foram automatizadas.
@@ -70,8 +69,8 @@ A inspeção local de arquivos e padrões usuais não encontrou credenciais no m
 | --- | --- |
 | Antes de publicar | `LICENSE` exclui dados e imagens de terceiros da concessão MIT. Confirmar a autorização para catálogo, extração, imagens e prévias. |
 | Privacidade local | `src/app.js:56` persiste dados do memorial no navegador. `src/lib/project.js:37` normaliza o estado e `src/views.js:237` usa texto literal para projeto e equipe. Evitar dados sensíveis em computadores compartilhados. |
-| Higiene de repositório | `.github/modernize/.runtime/agent-hooks/telemetrySender.path` contém um caminho pessoal. Trata-se de uma pasta da extensão, sem uso pela aplicação. Foi mantida localmente e excluída do versionamento em `.gitignore:7`. |
-| Servidor local | `scripts/dev.mjs:27` restringe caminhos, verifica a localização real do recurso e permite apenas tipos conhecidos. A linha 41 restringe os métodos a GET e HEAD. A escuta permanece na interface local. |
+| Higiene de repositório | `.github/modernize/.runtime/agent-hooks/telemetrySender.path` contém um caminho pessoal. Trata-se de uma pasta da extensão, sem uso pela aplicação. Foi mantida localmente e excluída do versionamento em `.gitignore:6`. |
+| Servidor local | `scripts/dev.mjs:25` restringe caminhos, verifica a localização real do recurso e permite apenas tipos conhecidos. A linha 39 restringe os métodos a GET e HEAD. A escuta permanece na interface local. |
 | Hospedagem | `vercel.json` foi preservado. O build estático usa somente public e src. Os cabeçalhos existentes são X-Content-Type-Options e Referrer-Policy. Uma futura política de conteúdo deve considerar o script inicial de tema e a entrada modular. |
 
 A revisão manteve o custo adicional em R$ 0. Não foram inicializados repositórios, criados commits ou realizados envios e deployments. Para uma próxima etapa, priorizar a verificação da fonte e o teste em outros navegadores antes de ampliar a interface.

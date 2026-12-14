@@ -1,6 +1,5 @@
 node_modules/
 dist/
-ABRIR-CALCULADORA.html
 .vercel/
 .DS_Store
 *.log

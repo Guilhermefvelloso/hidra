@@ -2,7 +2,7 @@
 
 Aplicação estática em português para consultar comprimentos equivalentes de acessórios hidráulicos, montar um sistema e emitir um memorial de cálculo em metros. Projeto de Fenômenos de Transporte, semestre 2026.2.
 
-[Versão publicada](https://hidra-flax.vercel.app/) · [Validação técnica](VALIDACAO.md) · [Histórico](CHANGELOG.md) · [Licença](LICENSE)
+[Versão publicada](https://hidra-flax.vercel.app/) · [Validação técnica](VALIDACAO.md) · [Histórico](https://github.com/Guilhermefvelloso/hidra/commits/main/) · [Licença](LICENSE)
 
 ![Calculadora com o exemplo de 17,80 m](docs/previa-calculadora.jpg)
 
@@ -18,13 +18,11 @@ Acesse [http://127.0.0.1:8738/](http://127.0.0.1:8738/). Mantenha o terminal abe
 
 **No VS Code**, abra a pasta inteira do Hidra e escolha **Hidra local** em Executar e Depurar. Ctrl+F5 aciona o servidor e a abertura da URL no navegador padrão. Se essa porta já estiver servindo o mesmo HTML do Hidra, a configuração pode reutilizá-la.
 
-**Sem servidor**, abra `ABRIR-CALCULADORA.html`. Para gerar o arquivo depois de obter apenas os fontes, execute `npm run build`. O HTML portátil inclui estilos, scripts, ícones, imagens e catálogo. Pode ser copiado sozinho para uso offline.
-
 ### Qual arquivo editar
 
 - `public/index.html` é a entrada do servidor. Ele carrega o módulo `/src/app.js` por HTTP. O servidor monta `public/` na raiz e `src/` em `/src/`. Atualize o navegador após editar os fontes.
-- A abertura de `public/index.html` ou `dist/index.html` por `file://` encaminha para o portátil da pasta superior, preservando a página escolhida. Mantenha essa estrutura ou abra o portátil diretamente.
-- `npm run dev` atualiza o portátil ao iniciar. Depois de alterar os fontes, gere novamente o portátil e `dist/` com `npm run build`. Não edite nem guarde outros arquivos nessas saídas. O build recria a pasta `dist/`.
+- Use o endereço HTTP local para carregar os módulos JavaScript.
+- Edite os fontes em `public/` e `src/`. O comando `npm run build` recria `dist/` a partir dessas pastas.
 
 ## Usar a calculadora
 
@@ -36,7 +34,7 @@ Acesse [http://127.0.0.1:8738/](http://127.0.0.1:8738/). Mantenha o terminal abe
 
 O tema acompanha a preferência do sistema até a primeira escolha manual. [Veja a prévia escura](docs/previa-modo-escuro.jpg). O memorial usa fundo claro na impressão.
 
-Os itens, o último comprimento válido, o nome do projeto e os integrantes são gravados no armazenamento local quando disponível. O tema tem sua própria chave. Origens diferentes, como arquivo, servidor local e publicação, podem manter cálculos separados. Sem armazenamento a aplicação funciona durante a sessão. Em computador compartilhado, apague os campos pessoais e limpe o cálculo ao terminar.
+Os itens, o último comprimento válido, o nome do projeto e os integrantes são gravados no armazenamento local quando disponível. O tema tem sua própria chave. Origens diferentes, como o servidor local e o site publicado, podem manter cálculos separados. Sem armazenamento a aplicação funciona durante a sessão. Em computador compartilhado, apague os campos pessoais e limpe o cálculo ao terminar.
 
 ## Método e origem dos dados
 
@@ -71,11 +69,9 @@ O resultado é uma extensão equivalente de tubo. Uma rede com diâmetros difere
 | `src/lib/calculator.js` | Validação, consulta, aritmética e formatação |
 | `src/lib/project.js` e `theme.js` | Estado salvo, exemplo e preferências de aparência |
 | `scripts/dev.mjs` | Servidor local nativo do Node.js |
-| `scripts/build.mjs` e `standalone.mjs` | Saídas estática e portátil |
+| `scripts/build.mjs` | Geração da saída estática em `dist/` |
 | `tests/` | Suíte Node, extração de referência e roteiro opcional do Playwright |
 | `docs/` | Prévias da interface |
-
-O portátil usa uma lista ordenada de módulos em `scripts/standalone.mjs`. Ao criar módulos, atualize essa lista e mantenha imports nomeados e declarações exportadas sem colisões de nomes. Teste a abertura offline após mudar o HTML ou os módulos.
 
 ## Verificação e build
 
@@ -84,12 +80,12 @@ npm test
 npm run build
 ```
 
-Os testes usam `node:test`, uma porta temporária e uma cópia isolada dos fontes para o build. O roteiro opcional de navegador está documentado em [VALIDACAO.md](VALIDACAO.md). O build produz `dist/index.html` com todos os arquivos estáticos e regenera o HTML portátil na raiz.
+Os testes usam `node:test`, uma porta temporária e uma cópia isolada dos fontes para o build. O roteiro opcional de navegador está documentado em [VALIDACAO.md](VALIDACAO.md). O build produz `dist/index.html` com todos os arquivos estáticos.
 
 ## Versionamento e hospedagem
 
 - Versionar os fontes em `public/`, `src/` e `scripts/`, testes e referência em `tests/`, prévias em `docs/`, `.vscode/launch.json`, `.gitignore`, `package.json`, `vercel.json`, documentação e licença, observando as permissões de uso abaixo.
-- Excluir do histórico `dist/`, `ABRIR-CALCULADORA.html`, configurações privadas, credenciais, arquivos de ambiente, logs, artefatos do Playwright e arquivos de execução da extensão Modernize. As regras estão em `.gitignore`.
+- Excluir do histórico `dist/`, configurações privadas, credenciais, arquivos de ambiente, logs, artefatos do Playwright e arquivos de execução da extensão Modernize. As regras estão em `.gitignore`.
 - A configuração existente da Vercel usa a raiz deste projeto, sem framework, com `npm run build` e saída `dist`. Nenhuma variável de ambiente é necessária. Alterações locais e builds não atualizam o site publicado.
 
 ## Licença

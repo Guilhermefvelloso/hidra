@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 
-test('Windows local server serves the page, JavaScript modules, images and offline version', async () => {
+test('Windows local server serves the page, JavaScript modules and images', async () => {
   const child = spawn(process.execPath,['scripts/dev.mjs'],{
     cwd:fileURLToPath(new URL('../',import.meta.url)),
     env:{...process.env,PORT:'0'},stdio:['ignore','pipe','pipe'],windowsHide:true,
@@ -24,7 +24,7 @@ test('Windows local server serves the page, JavaScript modules, images and offli
         if (match) {clearTimeout(timer);resolve(match[1]);}
       });
     });
-    for (const endpoint of ['/', '/index.html','/styles.css','/favicon.svg','/src/app.js','/src/views.js','/src/lib/theme.js','/src/lib/calculator.js','/src/lib/project.js','/src/data/catalog.js','/assets/fittings/fitting-2.png','/ABRIR-CALCULADORA.html']) {
+    for (const endpoint of ['/', '/index.html','/styles.css','/favicon.svg','/src/app.js','/src/views.js','/src/lib/theme.js','/src/lib/calculator.js','/src/lib/project.js','/src/data/catalog.js','/assets/fittings/fitting-2.png']) {
       const response = await fetch(url + endpoint);
       assert.equal(response.status,200,endpoint);
       if (endpoint.endsWith('.js')) assert.match(response.headers.get('content-type'),/javascript/);
